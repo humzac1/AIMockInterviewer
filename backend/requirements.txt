@@ -1,0 +1,22 @@
+# AI Mock Interview — Backend Dependencies
+# Install: pip install -r requirements.txt
+
+# LiveKit Agents framework
+livekit-agents~=1.6
+
+# AI provider plugins
+livekit-plugins-openai~=1.6      # LLM (gpt-4o-mini) + TTS (alloy)
+livekit-plugins-deepgram~=1.6    # STT (nova-2-general)
+livekit-plugins-silero~=1.6      # VAD (voice activity detection)
+
+# D-ID lip-sync avatar plugin
+livekit-plugins-did~=1.6
+
+# PDF resume parsing
+pypdf>=4.0.0
+
+# Environment variable loading
+python-dotenv>=1.0.0
+
+# Token server HTTP framework (also pulled in by livekit-plugins-did)
+aiohttp>=3.9.0

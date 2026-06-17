@@ -1,0 +1,23 @@
+# AI Mock Interview — Python dependencies
+# Install with: pip install -r requirements.txt
+
+# LiveKit Agents framework (1.x series)
+livekit-agents~=1.3
+
+# AI provider plugins (versions are kept in lockstep with livekit-agents)
+livekit-plugins-openai~=1.3      # LLM (gpt-4o-mini)
+livekit-plugins-cartesia~=1.3    # TTS — low-latency streaming voice (primary)
+livekit-plugins-deepgram~=1.3    # STT (nova-2-general)
+livekit-plugins-silero~=1.3      # VAD (voice activity detection)
+
+# PDF resume parsing
+pypdf>=4.0.0
+
+# Environment variable loading
+python-dotenv>=1.0.0
+
+# Web server (localhost:3000 UI)
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+aiofiles>=23.0.0

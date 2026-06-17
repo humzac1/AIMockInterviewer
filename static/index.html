@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mock Interview</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --surface: #0f172a;
+      --surface2: #1e293b;
+      --border: #1e3a5f;
+      --accent: #3b82f6;
+      --accent2: #6366f1;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+      --ai-color: #38bdf8;
+      --you-color: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 10% 0%, #1e3a5f26 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 90% 100%, #7c3aed14 0%, transparent 70%);
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      height: 60px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 13, 26, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid;
+      transition: all 0.3s;
+    }
+    .status-pill.idle   { color: var(--muted2); border-color: #334155; background: #0f172a; }
+    .status-pill.connecting { color: var(--warning); border-color: #78350f; background: #1c1003; }
+    .status-pill.active { color: var(--success); border-color: #065f46; background: #021c12; }
+    .status-pill.ending { color: var(--danger); border-color: #7f1d1d; background: #1c0303; }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-pill.active .status-dot { animation: blink 1.8s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* ── Layout ──────────────────────────────────────────── */
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 22px;
+    }
+
+    .left  { display: flex; flex-direction: column; gap: 18px; }
+    .right { display: flex; flex-direction: column; gap: 18px; }
+
+    /* ── Card ────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ── Upload Zone ─────────────────────────────────────── */
+    .drop-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface2);
+      transition: all .2s;
+    }
+    .drop-zone:hover,
+    .drop-zone.over { border-color: var(--accent); background: rgba(59,130,246,.06); }
+
+    .drop-icon { font-size: 30px; line-height: 1; margin-bottom: 10px; }
+    .drop-hint { font-size: 13px; color: var(--muted2); }
+    .drop-hint strong { color: var(--accent); font-weight: 600; }
+    .drop-sub  { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    #resumeInput { display: none; }
+
+    .resume-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 12px;
+      padding: 9px 13px;
+      background: rgba(16,185,129,.09);
+      border: 1px solid rgba(16,185,129,.25);
+      border-radius: 9px;
+      font-size: 13px;
+      color: var(--success);
+    }
+    .resume-chip .chip-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip-rm { cursor: pointer; opacity: .6; flex-shrink:0; }
+    .chip-rm:hover { opacity: 1; }
+
+    /* ── Controls ────────────────────────────────────────── */
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 11px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: all .2s;
+    }
+    .btn-start {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      box-shadow: 0 2px 16px rgba(37,99,235,.25);
+    }
+    .btn-start:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(37,99,235,.4);
+    }
+    .btn-stop {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      box-shadow: 0 2px 16px rgba(220,38,38,.2);
+    }
+    .btn-stop:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(220,38,38,.35);
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+    .info-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 18px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .info-key { color: var(--muted2); }
+    .info-val { font-weight: 500; }
+
+    /* Mic waves */
+    .mic-anim {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 18px;
+    }
+    .mw {
+      width: 3px;
+      border-radius: 2px;
+      background: var(--success);
+      animation: wave .7s ease-in-out infinite;
+    }
+    .mw:nth-child(1){ height: 7px;  animation-delay: 0s; }
+    .mw:nth-child(2){ height: 13px; animation-delay: .1s; }
+    .mw:nth-child(3){ height: 18px; animation-delay: .2s; }
+    .mw:nth-child(4){ height: 13px; animation-delay: .3s; }
+    .mw:nth-child(5){ height: 7px;  animation-delay: .4s; }
+    @keyframes wave { 0%,100%{transform:scaleY(.4)} 50%{transform:scaleY(1)} }
+
+    /* ── Live Transcript ─────────────────────────────────── */
+    .convo {
+      height: 420px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 4px;
+    }
+    .convo::-webkit-scrollbar { width: 4px; }
+    .convo::-webkit-scrollbar-track { background: transparent; }
+    .convo::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 2px; }
+
+    .convo-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--muted);
+    }
+    .convo-empty .e-icon { font-size: 38px; opacity: .35; }
+    .convo-empty p { font-size: 13.5px; }
+
+    .msg { display: flex; flex-direction: column; gap: 3px; max-width: 82%; }
+    .msg.ai  { align-self: flex-start; }
+    .msg.you { align-self: flex-end; }
+
+    .msg-who {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 0 3px;
+    }
+    .msg.ai  .msg-who { color: var(--ai-color); }
+    .msg.you .msg-who { color: var(--you-color); text-align: right; }
+
+    .msg-text {
+      padding: 11px 15px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .msg.ai  .msg-text {
+      background: rgba(56,189,248,.1);
+      border: 1px solid rgba(56,189,248,.18);
+      border-top-left-radius: 3px;
+    }
+    .msg.you .msg-text {
+      background: rgba(167,139,250,.1);
+      border: 1px solid rgba(167,139,250,.18);
+      border-top-right-radius: 3px;
+    }
+
+    /* ── Past Transcripts ────────────────────────────────── */
+    .transcript-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .refresh-btn {
+      background: none;
+      border: none;
+      color: var(--muted2);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 3px;
+      border-radius: 6px;
+      transition: all .15s;
+    }
+    .refresh-btn:hover { color: var(--text); background: var(--surface2); }
+
+    .t-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .t-list::-webkit-scrollbar { width: 3px; }
+    .t-list::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 2px; }
+
+    .t-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .t-item:hover { border-color: var(--accent); background: rgba(59,130,246,.06); }
+    .t-item-icon { font-size: 18px; flex-shrink: 0; }
+    .t-item-info { flex: 1; overflow: hidden; }
+    .t-item-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-item-date { font-size: 11.5px; color: var(--muted2); margin-top: 2px; }
+    .t-item-arr  { color: var(--muted); font-size: 14px; flex-shrink:0; }
+
+    .t-empty { padding: 20px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* ── Modal ───────────────────────────────────────────── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 660px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.6);
+    }
+    .modal-hd {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 14px; font-weight: 600; }
+    .modal-x {
+      width: 30px; height: 30px;
+      border: none;
+      background: var(--surface2);
+      color: var(--muted2);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .modal-x:hover { color: var(--text); background: #334155; }
+    .modal-bd {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-bd::-webkit-scrollbar { width: 4px; }
+    .modal-bd::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 2px; }
+    .modal-bd pre {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ── Spinner ─────────────────────────────────────────── */
+    .spin {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: rot .65s linear infinite;
+    }
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    /* ── Toast ───────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 13.5px;
+      transition: transform .3s ease;
+      z-index: 300;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.err  { border-color: var(--danger); color: var(--danger); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      .page { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎙</div>
+      <span class="brand-name">AI Mock Interview</span>
+    </div>
+    <div class="status-pill idle" id="statusPill">
+      <div class="status-dot"></div>
+      <span id="statusLabel">Idle</span>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- ── Left column ── -->
+    <div class="left">
+
+      <!-- Resume Upload -->
+      <div class="card">
+        <div class="card-label">Resume (Optional)</div>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="resumeInput" accept=".pdf,.txt" />
+          <div class="drop-icon">📄</div>
+          <div class="drop-hint"><strong>Click to upload</strong> or drag & drop</div>
+          <div class="drop-sub">PDF or TXT · The AI will read it in real time</div>
+        </div>
+        <div class="resume-chip hidden" id="resumeChip">
+          <span>✓</span>
+          <span class="chip-name" id="resumeName">resume.pdf</span>
+          <span class="chip-rm" id="removeResume" title="Remove resume">✕</span>
+        </div>
+      </div>
+
+      <!-- Session Controls -->
+      <div class="card">
+        <div class="card-label">Session</div>
+        <button class="btn btn-start" id="startBtn">
+          <span>▶</span>
+          <span>Start Interview</span>
+        </button>
+        <button class="btn btn-stop hidden" id="stopBtn">
+          <span>■</span>
+          <span>End Interview</span>
+        </button>
+
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="info-key">Status</span>
+            <span class="info-val" id="sessionStatus">Ready</span>
+          </div>
+          <div class="info-row hidden" id="timerRow">
+            <span class="info-key">Duration</span>
+            <span class="info-val" id="timerVal">0:00</span>
+          </div>
+          <div class="info-row hidden" id="micRow">
+            <span class="info-key">Microphone</span>
+            <div class="mic-anim">
+              <div class="mw"></div><div class="mw"></div>
+              <div class="mw"></div><div class="mw"></div>
+              <div class="mw"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left -->
+
+    <!-- ── Right column ── -->
+    <div class="right">
+
+      <!-- Live Transcript -->
+      <div class="card">
+        <div class="card-label">Live Transcript</div>
+        <div class="convo" id="convo">
+          <div class="convo-empty" id="convoEmpty">
+            <div class="e-icon">💬</div>
+            <p>Start an interview session to see the conversation here</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Past Transcripts -->
+      <div class="card">
+        <div class="transcript-header">
+          <div class="card-label" style="margin-bottom:0">Past Transcripts</div>
+          <button class="refresh-btn" id="refreshBtn" title="Refresh">↻</button>
+        </div>
+        <div class="t-list" id="tList">
+          <div class="t-empty">Loading...</div>
+        </div>
+      </div>
+
+    </div><!-- /right -->
+
+  </div><!-- /page -->
+
+  <!-- Modal -->
+  <div class="overlay hidden" id="overlay">
+    <div class="modal" id="modal">
+      <div class="modal-hd">
+        <span class="modal-title" id="modalTitle">Transcript</span>
+        <button class="modal-x" id="modalClose">✕</button>
+      </div>
+      <div class="modal-bd">
+        <pre id="modalBody"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- LiveKit Client SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.7.3/dist/livekit-client.umd.min.js"></script>
+
+  <script>
+  // ── Globals ────────────────────────────────────────────────────────────────
+  const { Room, RoomEvent, ConnectionState } = LivekitClient;
+
+  let room           = null;
+  let resumeId       = null;
+  let currentRoom    = null;
+  let sessionStart   = null;
+  let timerHandle    = null;
+
+  // ── Status helpers ─────────────────────────────────────────────────────────
+  function setStatus(state, label) {
+    const pill = document.getElementById('statusPill');
+    pill.className = 'status-pill ' + state;
+    document.getElementById('statusLabel').textContent = label;
+  }
+
+  function setInfo(text) {
+    document.getElementById('sessionStatus').textContent = text;
+  }
+
+  function toast(msg, isErr = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = isErr ? 'err show' : 'show';
+    setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  // ── Timer ─────────────────────────────────────────────────────────────────
+  function startTimer() {
+    sessionStart = Date.now();
+    document.getElementById('timerRow').classList.remove('hidden');
+    timerHandle = setInterval(() => {
+      const s = Math.floor((Date.now() - sessionStart) / 1000);
+      const m = Math.floor(s / 60);
+      document.getElementById('timerVal').textContent =
+        `${m}:${String(s % 60).padStart(2, '0')}`;
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerHandle);
+    timerHandle = null;
+  }
+
+  // ── Transcript helpers ─────────────────────────────────────────────────────
+  function addMsg(role, text) {
+    const box = document.getElementById('convo');
+    const empty = document.getElementById('convoEmpty');
+    if (empty) empty.remove();
+
+    const isAI = role === 'assistant';
+    const div = document.createElement('div');
+    div.className = 'msg ' + (isAI ? 'ai' : 'you');
+    div.innerHTML =
+      `<div class="msg-who">${isAI ? 'Interviewer' : 'You'}</div>` +
+      `<div class="msg-text">${esc(text)}</div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function esc(s) {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  // ── Resume upload ──────────────────────────────────────────────────────────
+  const dropZone   = document.getElementById('dropZone');
+  const resumeInput = document.getElementById('resumeInput');
+
+  dropZone.addEventListener('click', () => resumeInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('over');
+    const f = e.dataTransfer.files[0];
+    if (f) uploadResume(f);
+  });
+  resumeInput.addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) uploadResume(f);
+  });
+
+  document.getElementById('removeResume').addEventListener('click', () => {
+    resumeId = null;
+    resumeInput.value = '';
+    document.getElementById('resumeChip').classList.add('hidden');
+    dropZone.classList.remove('hidden');
+  });
+
+  async function uploadResume(file) {
+    dropZone.querySelector('.drop-icon').textContent = '⏳';
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await fetch('/api/upload-resume', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+      const data = await res.json();
+      resumeId = data.resume_id;
+      document.getElementById('resumeName').textContent = file.name;
+      document.getElementById('resumeChip').classList.remove('hidden');
+      dropZone.classList.add('hidden');
+      toast('Resume uploaded ✓');
+    } catch (err) {
+      dropZone.querySelector('.drop-icon').textContent = '📄';
+      toast('Upload failed: ' + err.message, true);
+    }
+  }
+
+  // ── Start session ──────────────────────────────────────────────────────────
+  document.getElementById('startBtn').addEventListener('click', startSession);
+  document.getElementById('stopBtn').addEventListener('click', endSession);
+
+  async function startSession() {
+    const startBtn = document.getElementById('startBtn');
+    startBtn.disabled = true;
+    startBtn.innerHTML = '<div class="spin"></div><span>Connecting…</span>';
+    setStatus('connecting', 'Connecting');
+    setInfo('Connecting…');
+
+    // Clear old conversation
+    const box = document.getElementById('convo');
+    box.innerHTML =
+      '<div class="convo-empty" id="convoEmpty">' +
+      '<div class="e-icon">⏳</div><p>Waiting for the interviewer to join…</p></div>';
+
+    try {
+      const res = await fetch('/api/create-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resume_id: resumeId }),
+      });
+      if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+      const { room_name, token, livekit_url } = await res.json();
+      currentRoom = room_name;
+
+      room = new Room({
+        audioCaptureDefaults: {
+          autoGainControl: true,
+          echoCancellation: true,
+          noiseSuppression: true,
+        },
+        adaptiveStream: true,
+        dynacast: false,
+      });
+
+      // ── Room events ──
+      room.on(RoomEvent.Connected, async () => {
+        setStatus('active', 'Live');
+        setInfo('Live');
+        startBtn.classList.add('hidden');
+        document.getElementById('stopBtn').classList.remove('hidden');
+        document.getElementById('micRow').classList.remove('hidden');
+        startTimer();
+        try {
+          await room.localParticipant.setMicrophoneEnabled(true);
+        } catch (e) {
+          toast('Mic error: ' + e.message, true);
+        }
+      });
+
+      room.on(RoomEvent.Disconnected, () => onEnded());
+
+      room.on(RoomEvent.ConnectionStateChanged, state => {
+        if (state === ConnectionState.Reconnecting) {
+          setStatus('connecting', 'Reconnecting');
+          setInfo('Reconnecting…');
+        }
+      });
+
+      room.on(RoomEvent.DataReceived, (payload) => {
+        try {
+          const data = JSON.parse(new TextDecoder().decode(payload));
+          if (data.type === 'transcript') addMsg(data.role, data.text);
+        } catch (_) {}
+      });
+
+      room.on(RoomEvent.ParticipantConnected, p => {
+        if (p.identity !== room.localParticipant?.identity) {
+          const empty = document.getElementById('convoEmpty');
+          if (empty) empty.remove();
+        }
+      });
+
+      await room.connect(livekit_url, token, { autoSubscribe: true });
+
+    } catch (err) {
+      setStatus('idle', 'Idle');
+      setInfo('Error — try again');
+      startBtn.disabled = false;
+      startBtn.innerHTML = '<span>▶</span><span>Start Interview</span>';
+      startBtn.classList.remove('hidden');
+      toast(err.message, true);
+    }
+  }
+
+  async function endSession() {
+    const stopBtn = document.getElementById('stopBtn');
+    stopBtn.disabled = true;
+    stopBtn.innerHTML = '<div class="spin"></div><span>Ending…</span>';
+    setStatus('ending', 'Ending');
+
+    if (room) {
+      try { await room.disconnect(); } catch (_) {}
+    }
+    if (currentRoom) {
+      try { await fetch(`/api/session/${currentRoom}`, { method: 'DELETE' }); } catch (_) {}
+    }
+  }
+
+  function onEnded() {
+    stopTimer();
+    setStatus('idle', 'Idle');
+    setInfo('Session ended — transcript saved');
+
+    const startBtn = document.getElementById('startBtn');
+    startBtn.disabled = false;
+    startBtn.innerHTML = '<span>▶</span><span>Start Interview</span>';
+    startBtn.classList.remove('hidden');
+
+    const stopBtn = document.getElementById('stopBtn');
+    stopBtn.disabled = false;
+    stopBtn.innerHTML = '<span>■</span><span>End Interview</span>';
+    stopBtn.classList.add('hidden');
+
+    document.getElementById('micRow').classList.add('hidden');
+    document.getElementById('timerRow').classList.add('hidden');
+
+    room = null;
+    currentRoom = null;
+
+    toast('Interview ended — transcript saved ✓');
+    setTimeout(loadTranscripts, 2200);
+  }
+
+  // ── Past transcripts ───────────────────────────────────────────────────────
+  document.getElementById('refreshBtn').addEventListener('click', loadTranscripts);
+
+  async function loadTranscripts() {
+    const list = document.getElementById('tList');
+    try {
+      const res = await fetch('/api/transcripts');
+      const items = await res.json();
+      if (!items.length) {
+        list.innerHTML = '<div class="t-empty">No transcripts yet</div>';
+        return;
+      }
+      list.innerHTML = items.map(t => {
+        const d = new Date(t.modified);
+        const label = t.filename
+          .replace(/^interview_/, '')
+          .replace(/_(\d{8})_(\d{6})\.txt$/, '')
+          .replace(/_/g, ' ');
+        const dateStr = d.toLocaleDateString('en-US', {
+          month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit',
+        });
+        return `<div class="t-item" onclick="openTranscript('${esc(t.filename)}')">
+          <div class="t-item-icon">📝</div>
+          <div class="t-item-info">
+            <div class="t-item-name">${esc(label || t.filename)}</div>
+            <div class="t-item-date">${dateStr}</div>
+          </div>
+          <div class="t-item-arr">›</div>
+        </div>`;
+      }).join('');
+    } catch (e) {
+      list.innerHTML = '<div class="t-empty" style="color:var(--danger)">Failed to load</div>';
+    }
+  }
+
+  async function openTranscript(filename) {
+    try {
+      const res = await fetch(`/api/transcripts/${encodeURIComponent(filename)}`);
+      if (!res.ok) throw new Error('Not found');
+      const data = await res.json();
+      document.getElementById('modalTitle').textContent = filename;
+      document.getElementById('modalBody').textContent = data.content;
+      document.getElementById('overlay').classList.remove('hidden');
+    } catch (e) {
+      toast('Could not load transcript', true);
+    }
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  });
+  function closeModal() {
+    document.getElementById('overlay').classList.add('hidden');
+  }
+
+  // ── Keyboard shortcuts ─────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  loadTranscripts();
+  </script>
+
+</body>
+</html>
